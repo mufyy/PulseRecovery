@@ -118,7 +118,32 @@ article>.row:first-of-type>span br{display:none}article>.row:first-of-type>span 
 #app[data-view=athlete] .top{justify-content:flex-start;gap:10px}
 #app[data-view=athlete] .stats b{font-size:clamp(14px,4.5vw,19px)}
 #app .actions .avatar{filter:contrast(1.07)}
-</style><!-- Google Material Icons Rounded, six-glyph subset. Attribution 4.0 International
+</style><style>
+#app .night{background:linear-gradient(155deg,#0c1b47 6%,#264c96 63%,#9fb8fd);border-radius:24px;margin-top:10px;position:relative;isolation:isolate;overflow:hidden;color:white;padding:22px 19px 46px}
+.night svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.night strong{display:block;font-size:46px;letter-spacing:-2px;line-height:1.4}
+.night em{font-style:normal;font-size:24px;color:#c7e4ff;letter-spacing:0}
+.night div{font-size:14px;font-weight:550}
+.night meter{display:block;width:65%;height:14px;margin:8px 0;appearance:none;background:none}
+.night meter::-webkit-meter-bar{background:#ffffff33;border:none}
+.night meter::-webkit-meter-optimum-value{background:#99efff;border-radius:10px}
+#app .slbox{background:var(--bg);color:var(--fg);padding:16px;border:1px solid var(--line);border-radius:20px;margin:12px 0}
+#app .slbox h2{font-size:19px;margin:0}
+#app .slbox p{font-size:14px;line-height:1.5;color:var(--mut);margin:6px 0 0}
+#app .sled{font-size:14px;color:#0076ac;background:#e1f3ff;padding:0 14px;height:42px;border-radius:24px}
+#app.dark .sled{color:#a5e2ff;background:#123455}
+#app .slweek{display:flex;position:relative;margin:12px 0 6px}
+#app .slweek button{width:14.285%;padding:0;font-size:12px;color:var(--mut);border:0;background:none;display:grid;grid-template-rows:108px 24px;align-items:end;justify-items:center}
+.slweek i{background:#aacced;width:55%;border-radius:6px 6px 2px 2px}
+#app .slweek button[aria-pressed=true]{color:var(--fg);font-weight:800}
+.slweek [aria-pressed=true] i{background:linear-gradient(#42caf9,#1262ca)}
+.slweek:after{content:'';position:absolute;width:100%;border-top:1px dashed var(--mut);top:var(--goal);pointer-events:none}
+#app .slform{padding-bottom:90px}
+#app .slform fieldset{display:flex;border:0;padding:0;gap:10px;margin:12px 0}
+#app .slform label{flex:1;min-width:0}
+#app .slform input{width:100%}
+</style>
+<!-- Google Material Icons Rounded, six-glyph subset. Attribution 4.0 International
 
 =======================================================================
 
@@ -724,7 +749,7 @@ if(page==='today'){
 let top=main.querySelector('.sky .row')
 top.innerHTML='<div>'+logo+'<div class=stamp>Today · '+new Date().toLocaleDateString('en',{weekday:'long'})+'</div></div><div class=actions>'+B(icon(5),'alerts','bell')+B(esc(d.name[0]),'me','avatar')+'</div>'
 if(w){let hd=main.querySelector('h2');hd.outerHTML=row(hd.outerHTML,B('See all →','history','link'));let el=main.querySelector('.trip>div');el.innerHTML='<span class=sporttag>'+glyph(1)+esc(w.s)+'</span>'+el.innerHTML.slice(el.innerHTML.indexOf('<b>'))}
-main.querySelectorAll('.duo button').forEach((b,i)=>{b.insertAdjacentHTML('afterbegin',glyph(i));b.insertAdjacentHTML('beforeend','<small>'+(i?'All sessions':'Last night')+'</small>');b.title=b.innerText+' · Sample trend';let graph=b.querySelector('svg:last-of-type'),values=i?[1,3,2,6,4,5,8]:[6,7,6,8,7,7.5,8];graph.innerHTML='<defs><linearGradient id="area'+i+'" x2="0" y2="1"><stop stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#area'+i+')" points="1,24 '+values.map((v,j)=>(1+j*8)+','+(23-(v-(i?0:5))*(i?2.5:6))).join(' ')+' 49,24"/><polyline points="'+values.map((v,j)=>(1+j*8)+','+(23-(v-(i?0:5))*(i?2.5:6))).join(' ')+'" stroke-width="2" fill="none"/>';graph.onpointermove=e=>{e.stopPropagation();let rect=graph.getBoundingClientRect(),j=Math.min(6,Math.max(0,Math.round((e.clientX-rect.left)*6/rect.width)));warn('Sample day '+(j+1)+' · '+values[j]+(i?' km':' h'))}})
+main.querySelectorAll('.duo button').forEach((b,i)=>{b.insertAdjacentHTML('afterbegin',glyph(i));b.insertAdjacentHTML('beforeend','<small>'+(i?'All sessions':'Last night')+'</small>');b.title=b.innerText+' · Sample trend';let graph=b.querySelector('svg:last-of-type'),values=i?[1,3,2,6,4,5,8]:nights().map(h=>Math.max(5.2,Math.min(8.6,h)));graph.innerHTML='<defs><linearGradient id="area'+i+'" x2="0" y2="1"><stop stop-color="#38bdf8" stop-opacity=".55"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#area'+i+')" points="1,24 '+values.map((v,j)=>(1+j*8)+','+(23-(v-(i?0:5))*(i?2.5:6))).join(' ')+' 49,24"/><polyline points="'+values.map((v,j)=>(1+j*8)+','+(23-(v-(i?0:5))*(i?2.5:6))).join(' ')+'" stroke-width="2" fill="none"/>';graph.onpointermove=e=>{e.stopPropagation();let rect=graph.getBoundingClientRect(),j=Math.min(6,Math.max(0,Math.round((e.clientX-rect.left)*6/rect.width)));warn('Sample day '+(j+1)+' · '+values[j]+(i?' km':' h'))}})
 }
 if(page==='club'||page==='friends'){
 let items=[...main.querySelectorAll(page==='club'?'article':'.row')],q=document.createElement('input');q.type='search';q.placeholder='Search '+(page==='club'?'posts':'friends');q.value=queries[page]||'';q.oninput=()=>{queries[page]=q.value;let n=0;for(let el of items){el.hidden=!el.textContent.toLowerCase().includes(q.value.toLowerCase());if(!el.hidden)n++}msg.hidden=!!n;msg.textContent=q.value?'No matches. Try another search.':page=='club'?(tab?'No posts yet. Share a workout from History.':'Follow a friend to see their posts.'):'No results yet.'};let msg=document.createElement('p');msg.textContent='No results yet.';main.querySelector('h1').parentNode===main?main.querySelector('h1').after(q):main.firstElementChild.after(q);q.after(msg);q.oninput()
@@ -770,15 +795,50 @@ if(!opts.includes(filterSport))filterSport='All'
 let shown=d.logs.filter(v=>filterSport==='All'||filterSport===v.s)
 return title('History')+(d.logs.length?'<div class="loghead"><span>'+shown.length+' workout'+(shown.length===1?'':'s')+' · '+shown.reduce((a,v)=>a+Number(v.m),0)+' min</span><select aria-label="Filter by sport" onchange="filterSport=this.value;render()">'+opts.map(n=>'<option value="'+esc(n)+'" '+(filterSport===n?'selected':'')+'>'+esc(n==='All'?'All sports':n)+'</option>').join('')+'</select></div>':'')+d.logs.map((v,i)=>shown.includes(v)?activity(v,i):'').join('')+P('Log workout','run')
 }
+
+function nights(){return [6,7,6,8,7,7.5,d.sleep??7.5]}
+function durationText(m){return [m>=60?Math.floor(m/60)+'h':'',m%60||!m?m%60+'m':''].filter(Boolean).join(' ')}
+function sleepView(){
+const v=nights().map(h=>Math.round(h*60)),goal=d.goalMinutes||480,m=v[6],max=Math.max(...v,goal)*1.13,avg=Math.round(v.reduce((a,b)=>a+b)/7)
+const dates=v.map((_,i)=>{let day=new Date();day.setDate(day.getDate()-7+i);return day})
+return title('Sleep')+`<section class="night">
+<svg viewBox="0 0 350 200" preserveAspectRatio="none" aria-hidden="true">
+<defs><radialGradient id="halo"><stop stop-color="#92d9ff" stop-opacity=".55"/><stop offset="1" stop-color="#8dcfff" stop-opacity="0"/></radialGradient></defs>
+<circle cx="283" cy="60" r="80" fill="url(#halo)"/>
+<path d="M291 29a31 31 0 1 0 21 44A34 34 0 0 1 291 29" fill="#fff9df"/>
+${Array.from({length:43},(_,i)=>'<circle fill="white" opacity=".7" cx="'+(155+(i*i*13+i*47)%194)+'" cy="'+(7+(i*i*17+i*23)%117)+'" r="'+(.55+i%3*.24)+'"/>').join('')}
+<path fill="#36518c" d="M0 184L120 177 168 162 200 167 275 127 294 134 350 102V200H0Z"/>
+<path fill="#1a3672" d="M0 166L90 187 210 172 262 149 288 154 350 124V200H0Z"/>
+<path fill="#102456" d="M0 177Q116 208 232 175T350 156V200H0Z"/></svg>
+<div>Last night</div><strong>${Math.floor(m/60)}<em>h</em> ${m%60}<em>m</em></strong>
+<div>${Math.round(m/goal*100)}% of your ${durationText(goal)} goal</div>
+<meter aria-label="Sleep goal progress" value="${m}" max="${goal}"></meter>
+<div>${m===goal?'Goal reached':durationText(Math.abs(goal-m))+(m<goal?' short of your goal':' above your goal')}</div></section>
+<section class="slbox">${row('<h2>Last 7 nights</h2>',B('Edit sleep','sleepEdit','sled'))}
+<p>Average <b>${durationText(avg)}</b> · ${v.filter(x=>x>=goal).length} of 7 nights at goal</p>
+<div class="slweek" style="--goal:${108*(1-goal/max)}px">${dates.map((day,i)=>`<button type="button" aria-label="${day.toLocaleDateString('en-GB')} · ${durationText(v[i])}" aria-pressed="${i===6}" onclick="selectNight(this,${i})"><i style="height:${100*v[i]/max}%"></i>${day.toLocaleDateString('en-GB',{weekday:'short'})}</button>`).join('')}</div>
+<p id="nightinfo" aria-live="polite">Last night · ${durationText(m)}</p>
+<p>Dashed line = goal. Earlier nights are samples.</p></section>
+<section class="slbox" style="padding-right:56px;margin-bottom:82px"><h2>Sleep &amp; recovery</h2><p>${m===avg?'You matched your weekly average.':'You slept '+durationText(Math.abs(m-avg))+(m>avg?' more':' less')+' than your weekly average.'} Your recovery score uses workout duration and fatigue only.</p>${W('View recovery','progress')}</section>`
+}
+function selectNight(btn,i){
+for(let b of btn.parentNode.children)b.setAttribute('aria-pressed',b===btn)
+document.getElementById('nightinfo').textContent=(i===6?'Last night':btn.getAttribute('aria-label').split(' · ')[0]+' · Sample')+' · '+durationText(Math.round(nights()[i]*60))
+}
+function editNight(){
+let pair=(name,key,m)=>'<fieldset><legend>'+name+'</legend>'+field('Hours',key,Math.floor(m/60),'number','min=0 max=24')+field('Minutes',key+'min',m%60,'number','min=0 max=59')+'</fieldset>'
+return title('Edit sleep')+'<div class="slform">'+form(pair('Last night','hours',Math.round(nights()[6]*60))+pair('Nightly goal','goal',d.goalMinutes||480),'Save sleep')+'</div>'
+}
+
 function render(){
 let w=d.logs[0],score=w?plan(w).score:0,r=d.logs[idx]||w,o=d.posts[post],s='',auth=['welcome','login','register','staff'].includes(page),tabs=['today','progress','run','club','me'],nav='<nav>'+tabs.map((k,i)=>B((i==2?'<span class=circle><svg width=24 height=24><path d="M12 3v18M3 12h18" stroke="black" stroke-width=2.6 /></svg></span>':icon(i,page==k&&i==0))+['Today','Recovery','Record','Club','Me'][i],k,page==k?'on':'')).join('')+'</nav>'
 app.style.setProperty('--sport','url('+photos.club+')');app.className=(night?'dark ':'')+(admin?'admin':'')
 switch(page){
 case 'today':{
 let tab=0,bg=d.bg||'Stadium',hour=new Date().getHours(),style=bg=='Plain'?'plain':bg=='Sport'?(d.sport=='Running'?'sport':''):bg=='Recovery'?(score<70?'low':'sport'):bg=='Stadium'?'':hour<12?'morning':hour<18?'sport':''
-s='<div class="sky '+style+'">'+row(logo,B(icon(5),'alerts',''))+(w?hero(w):P('Log your first workout','run'))+(w?insight(w):'')+'<div class=duo>'+B('Sleep<svg viewBox="0 -2 52 26"><polyline points="0,19 9,16 13,21 19,10 25,17 31,15 39,6 44,9 50,0" stroke="#4beaff" stroke-width="2" fill="none"/></svg><strong>'+(d.sleep??7.5)+' h</strong>','sleep','')+B('Distance<svg viewBox="0 -2 52 26"><polyline points="0,21 6,16 13,18 20,8 26,14 31,12 36,4 42,9 50,1" stroke="#4beaff" stroke-width="2" fill="none"/></svg><strong>'+d.logs.reduce((a,x)=>a+Number(x.d),0).toFixed(1)+' km</strong>','history','')+'</div></div>'+(w?'<h2>Recent activity</h2>'+B('<div>'+esc(w.s=='Walking'?'Morning Walk':w.s)+'<b>'+(w.d?Number(w.d).toFixed(2)+' km':w.m+' min')+'</b><em>◷ '+fmt(w.m*60)+(w.d?'　◴ '+fmt(Math.round(w.m*60/w.d))+' /km':'')+'</em></div>'+trace({...w,pic:1}),'detail:0','trip'):'')+'<h2>Activity feed</h2>'+d.posts.map((v,i)=>v.removed||(!v.own&&(!d.friends.includes(v.name)||hiddenAuthor(v)))?'':'<article>'+row('<span data-user="'+esc((v.own?d.name:v.name).split(' ').map(a=>a[0]).join('').slice(0,2))+'"><b>'+esc(v.own?d.name:v.name)+'</b><br><small>'+((v.own?'Your post · ':'')+(v.when||'Just now'))+'</small></span>',v.own?'':B('•••','report:'+i,''))+'<img class=photo src="'+(v.pic==null?'raw.jpg':gallery[v.pic])+'"><h2>'+esc(v.title)+'</h2>'+metrics(v)+(v.d?trace(v):'')+row(B(icon(8,v.liked)+' '+(v.likes+Number(!!v.liked)),'like:'+i,'')+B(icon(9)+' '+v.comments.length,'comments:'+i,''),v.own?'':B('Report','report:'+i,''))+'</article>').join('')+W('Explore club','club');break}
+s='<div class="sky '+style+'">'+row(logo,B(icon(5),'alerts',''))+(w?hero(w):P('Log your first workout','run'))+(w?insight(w):'')+'<div class=duo>'+B('Sleep<svg viewBox="0 -2 52 26"><polyline points="0,19 9,16 13,21 19,10 25,17 31,15 39,6 44,9 50,0" stroke="#4beaff" stroke-width="2" fill="none"/></svg><strong>'+durationText(Math.round(nights()[6]*60))+'</strong>','sleep','')+B('Distance<svg viewBox="0 -2 52 26"><polyline points="0,21 6,16 13,18 20,8 26,14 31,12 36,4 42,9 50,1" stroke="#4beaff" stroke-width="2" fill="none"/></svg><strong>'+d.logs.reduce((a,x)=>a+Number(x.d),0).toFixed(1)+' km</strong>','history','')+'</div></div>'+(w?'<h2>Recent activity</h2>'+B('<div>'+esc(w.s=='Walking'?'Morning Walk':w.s)+'<b>'+(w.d?Number(w.d).toFixed(2)+' km':w.m+' min')+'</b><em>◷ '+fmt(w.m*60)+(w.d?'　◴ '+fmt(Math.round(w.m*60/w.d))+' /km':'')+'</em></div>'+trace({...w,pic:1}),'detail:0','trip'):'')+'<h2>Activity feed</h2>'+d.posts.map((v,i)=>v.removed||(!v.own&&(!d.friends.includes(v.name)||hiddenAuthor(v)))?'':'<article>'+row('<span data-user="'+esc((v.own?d.name:v.name).split(' ').map(a=>a[0]).join('').slice(0,2))+'"><b>'+esc(v.own?d.name:v.name)+'</b><br><small>'+((v.own?'Your post · ':'')+(v.when||'Just now'))+'</small></span>',v.own?'':B('•••','report:'+i,''))+'<img class=photo src="'+(v.pic==null?'raw.jpg':gallery[v.pic])+'"><h2>'+esc(v.title)+'</h2>'+metrics(v)+(v.d?trace(v):'')+row(B(icon(8,v.liked)+' '+(v.likes+Number(!!v.liked)),'like:'+i,'')+B(icon(9)+' '+v.comments.length,'comments:'+i,''),v.own?'':B('Report','report:'+i,''))+'</article>').join('')+W('Explore club','club');break}
 case 'checkin':s=title('How do you feel?')+form(field('Fatigue now · 1 rested to 10 exhausted','rating',plan(w).f,'number','min=1 max=10 step=1'),'Update readiness');break
-case 'sleep':s=title('Sleep')+form(field('Hours last night','hours',d.sleep??7.5,'number','min=0 max=24 step=.1'),'Save sleep');break
+case 'sleep':s=sleepView();break;case 'sleepEdit':s=editNight();break
 case 'appearance':s=title('Appearance')+'<h4>Theme</h4><div class=chips>'+['Dark','Light','System'].map(v=>B(v,'modeUI:'+v,(d.mode||'Light')==v?'pick':'')).join('')+'</div><h4>Home background</h4>'+['Stadium','Time','Sport','Recovery','Plain'].map(v=>W(((d.bg||'Stadium')==v?'✓ ':'')+v,'bg:'+v)).join('');break
 case 'track':s=title('Outdoor session')+trace({d:distance(),pic:mode=='Running'?0:1})+row(B('Run','mode:Running'),B('Walk','mode:Walking'))+'<h2>'+mode+'</h2><div class=num id=elapsed>'+fmt(seconds)+'</div><p>Simulated route · <span id=distance>'+distance()+'</span> km</p>'+P(active?'Pause':seconds?'Resume':'Start','toggle')+((active||seconds)?W('Finish & review','finish')+W('Discard recording','discard'):'');break
 case 'progress':{
@@ -917,7 +977,7 @@ if(page!='staff'&&x.code!='1234')return warn('Incorrect demo code. Use 1234.')
 if(page=='staff'){if(x.email!='admin@example.com')return warn('Use the sample administrator email.');if(!cloud&&x.code!='1234')return warn('Incorrect code');secret=x.code;sync('read',{},()=>{admin=true;go('desk')});return}
 if(page=='register'){if([d.email,'admin@example.com','firdaus@example.com'].includes(x.email))return warn('Email in use. Try another demo address.');let device=crypto.randomUUID();sync('register',{device,name:x.name},()=>{d.device=device;selfId=device;d.blocked=d.blocked.filter(i=>i!=0);d.name=x.name;d.email=x.email;d.logs=[];d.posts=d.posts.filter(v=>!v.own);d.chat=[];idx=0;tab=0;go('today','Account created')});return}
 if(x.email!=d.email||d.blocked.includes(0))return warn('Check your email or account access.');go('today');return
-case 'checkin':scrolls.today=0;d.logs[0].nowFatigue=+x.rating;d.logs[0].check=Date.now();go('today','Readiness updated');return;case 'sleep':d.sleep=+x.hours;go('today');return;case 'run':unsaved=null;draft={s:x.s,f:+x.f,m:+x.m,d:+x.d,date:'Today'};go('review');return
+case 'checkin':scrolls.today=0;d.logs[0].nowFatigue=+x.rating;d.logs[0].check=Date.now();go('today','Readiness updated');return;case 'sleepEdit':{let m=60*x.hours + +x.hoursmin,g=60*x.goal + +x.goalmin;if(m>1440||g>1440||!g)return warn('Use up to 24 hours and a goal above zero.');d.sleep=m/60;d.goalMinutes=g;scrolls.sleep=0;go('back','Sleep saved');return};case 'run':unsaved=null;draft={s:x.s,f:+x.f,m:+x.m,d:+x.d,date:'Today'};go('review');return
 case 'coach':ask(x.q);return
 case 'edit':{let device=d.device||crypto.randomUUID();sync(d.device?'rename':'register',{device,name:x.name},()=>{d.device=device;selfId=device;Object.assign(d,x);go('me','Profile updated')});return}
 case 'comments':d.posts[post].comments.push(d.name+' · '+x.comment);go('comments','Comment posted');return
