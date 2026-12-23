@@ -119,6 +119,23 @@ article>.row:first-of-type>span br{display:none}article>.row:first-of-type>span 
 #app[data-view=athlete] .stats b{font-size:clamp(14px,4.5vw,19px)}
 #app .actions .avatar{filter:contrast(1.07)}
 </style><style>
+#app .session{padding-bottom:96px}
+#app .session h1{margin:0;letter-spacing:-1.3px}
+.session .when{margin:5px 0 16px;font-size:14px;color:var(--mut)}
+#app .routebox{border-radius:21px;overflow:hidden;background:#10243f;color:white;margin:0 0 14px}
+#app .routebox svg{display:block;width:100%;height:auto;margin:0;border-radius:0;cursor:zoom-in}
+#app .routebox button{background:#bcff43;color:#0e2032;height:42px;min-width:83px;border-radius:26px;font-size:13px;font-weight:700;padding:0 10px}
+#app .routebox input{padding:0;margin:0;min-width:0;width:100%;height:40px;accent-color:#62eaff;appearance:auto;background:transparent}
+.routecontrol{display:flex;align-items:center;gap:10px;padding:8px 12px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+#app .routecontrol output{color:#b8f6ff;font-weight:650;min-width:62px;text-align:right;white-space:nowrap}
+#app .session .workstats{margin:4px 0 0;gap:8px}
+#app .session .workstats strong{font-size:clamp(16px,4.8vw,20px);letter-spacing:-.7px}
+#app .session .slbox{padding:16px 14px}
+#app .session summary{font-size:14px;color:var(--accent);padding:13px 0 1px;cursor:pointer}
+.session .strip{margin:14px 0 6px}.session .strip i{height:9px}
+#app .session .primary{width:calc(100% - 66px);margin-right:66px}#app .session .wide{padding-right:56px}
+</style>
+<style>
 #app .night{background:linear-gradient(155deg,#0c1b47 6%,#264c96 63%,#9fb8fd);border-radius:24px;margin-top:10px;position:relative;isolation:isolate;overflow:hidden;color:white;padding:22px 19px 46px}
 .night svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .night strong{display:block;font-size:46px;letter-spacing:-2px;line-height:1.4}
@@ -830,6 +847,62 @@ let pair=(name,key,m)=>'<fieldset><legend>'+name+'</legend>'+field('Hours',key,M
 return title('Edit sleep')+'<div class="slform">'+form(pair('Last night','hours',Math.round(nights()[6]*60))+pair('Nightly goal','goal',d.goalMinutes||480),'Save sleep')+'</div>'
 }
 
+
+function workoutPage(v){
+const when=v.loggedAt?new Date(v.loggedAt).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):v.date
+const km=Number(v.d),f=Number(v.f),m=Number(v.m)
+const map=km>0&&v.s!=='Swimming'
+const splits=km>0?`<details><summary>Average speed &amp; pace</summary><p>${(km*60/m).toFixed(2)} km/h · ${fmt(Math.round(m*60/km/(v.s==='Swimming'?10:1)))} per ${v.s==='Swimming'?'100 m':'km'}</p><p>Based on total distance and duration.</p></details>`:''
+const others=d.logs.filter(x=>x!==v&&x.s===v.s)
+const delta=others.length?m-Math.round(others.reduce((a,x)=>a+Number(x.m),0)/others.length):0
+const portion=Math.round(100*m/d.logs.reduce((a,x)=>a+Number(x.m),0))
+return '<section class="session">'+title(esc(v.s))+`<div class="when">${esc(when)} · Workout summary</div>
+${map?`<div class="routebox" data-km="${km}"><div role="button" aria-label="Expand sample route" tabindex="0" onclick="expandCourse(this)" onkeydown="if(event.key===&apos;Enter&apos;||event.key===&apos; &apos;){event.preventDefault();this.click()}">${trace(v)}</div>
+<div class="routecontrol"><button onclick="playCourse(this)">▶ Play</button><input type="range" aria-label="Sample route progress" min="0" max="1000" value="0" oninput="seekCourse(this)"><output>0.00 km</output></div></div>`:''}
+<section class="slbox">${workoutStats(v)}${splits}<p style="margin-top:12px;border-top:1px solid var(--line);padding-top:11px">${others.length?(delta?Math.abs(delta)+' min '+(delta>0?'longer':'shorter')+' than your other '+esc(v.s.toLowerCase())+' sessions on average.':'Matches your average duration for this sport.'):portion+'% of your total logged workout time.'}</p></section>
+<section class="slbox">${row('<h2>Fatigue</h2>','<b>'+f+'/10 · '+level(f)+'</b>')}
+<span class="strip">${Array.from({length:10},(_,i)=>'<i style="background:'+(i<f?(f<4?'#23ba95':f<7?'#eca839':'#ef6960'):'var(--line)')+'"></i>').join('')}</span>
+<p>Your rating after this workout · Private</p></section>
+${P('Share to Club','share')+W('Workout history','history')+W('Recovery dashboard','progress')}</section>`
+}
+function expandCourse(box){
+const dialog=document.createElement('dialog')
+dialog.style.cssText='padding:12px;background:#10243f;color:white;width:min(94vw,820px);border:0;border-radius:20px'
+dialog.innerHTML='<button style="color:white;height:44px" onclick="this.closest(&quot;dialog&quot;).close()">Close ×</button><div style="overflow:auto;border-radius:12px"></div>'
+const map=box.querySelector('svg').cloneNode(true)
+map.style.cssText='width:100%;min-width:540px;height:auto;display:block'
+dialog.lastElementChild.append(map)
+dialog.onclose=()=>dialog.remove()
+app.append(dialog);dialog.showModal()
+}
+function seekCourse(input,auto=false){
+const box=input.closest('.routebox'),svg=box.querySelector('svg'),line=svg.querySelector('path[stroke="#45ebff"]'),frac=input.value/1000
+if(!auto){cancelAnimationFrame(box.frame);box.frame=0;box.querySelector('button').textContent=frac===1?'↻ Replay':'▶ Play'}
+if(!box.trail){
+box.trail=line.cloneNode();line.after(box.trail);line.style.opacity=.36
+box.trail.setAttribute('pathLength',1);box.trail.setAttribute('stroke','#beff47')
+box.dot=svg.querySelector('circle').cloneNode();svg.append(box.dot)
+}
+box.trail.setAttribute('stroke-dasharray',frac+' 1')
+let p=line.getPointAtLength(line.getTotalLength()*frac)
+box.dot.setAttribute('cx',p.x);box.dot.setAttribute('cy',p.y)
+box.querySelector('output').textContent=(box.dataset.km*frac).toFixed(2)+' km'
+}
+function playCourse(b){
+const box=b.closest('.routebox'),input=box.querySelector('input')
+if(box.frame)return seekCourse(input)
+if(input.value==1000)input.value=0
+let start=performance.now()-input.value*9
+b.textContent='Ⅱ Pause'
+function step(t){
+if(!box.isConnected)return
+input.value=Math.min(1000,(t-start)/9)
+seekCourse(input,input.value<1000)
+if(input.value<1000)box.frame=requestAnimationFrame(step)
+}
+box.frame=requestAnimationFrame(step)
+}
+
 function render(){
 let w=d.logs[0],score=w?plan(w).score:0,r=d.logs[idx]||w,o=d.posts[post],s='',auth=['welcome','login','register','staff'].includes(page),tabs=['today','progress','run','club','me'],nav='<nav>'+tabs.map((k,i)=>B((i==2?'<span class=circle><svg width=24 height=24><path d="M12 3v18M3 12h18" stroke="black" stroke-width=2.6 /></svg></span>':icon(i,page==k&&i==0))+['Today','Recovery','Record','Club','Me'][i],k,page==k?'on':'')).join('')+'</nav>'
 app.style.setProperty('--sport','url('+photos.club+')');app.className=(night?'dark ':'')+(admin?'admin':'')
@@ -846,7 +919,7 @@ let ticks='';for(let a=0;a<100;a++)ticks+='<path transform="rotate('+(a*2.25-111
 let vals=Array.from({length:period},(_,i)=>i==period-1?score:Math.round(64+13*Math.sin(i*3.8))),vol=d.logs.slice(0,period)
 s=header('Recovery')+(w?rings(w)+insight(w)+tile('Update fatigue','checkin',plan(w).f+'/10')+formula(w)+(plan(w).rest?'':tile('Recovery walk','walk','15 minutes',3))+'<hr>'+row('<h2>'+(period==7?'This week':'Last 30 days')+'</h2>',B(period==7?'30 days →':'7 days →','period',''))+trend(vals)+stat([[vol.reduce((a,b)=>a+b.m,0)+' min','Logged'],[(vol.reduce((a,b)=>a+b.f,0)/vol.length).toFixed(1),'Avg fatigue'],[vol.length,'Sessions']])+'<small>Sample trend with your latest score. Estimates are illustrative.</small>'+tile('Ask Pulse Coach','coach','Explore your score of '+score,2)+tile('Workout history','history',d.logs.length+' sessions',4):P('Add a session to see recovery','run'));break}
 case 'run':s=header('Log workout')+tile('Track a run or walk','track','Simulated route, distance and timer',3)+form('<label>Activity<select name=s>'+sports.map(v=>'<option '+(v==(draft?.s||d.sport)?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+field('Duration','m',draft?.m??30,'number','min=1 max=1440')+'<label>Distance (optional)<input name=d type=number min=0 step=.01 max=1000 value="'+(draft?.d??5)+'"></label><label>How tired do you feel? &nbsp; <b id=rate>'+(draft?.f||7)+'/10</b><input type=range name=f min=1 max=10 value="'+(draft?.f||7)+'" oninput="rate.textContent=this.value+\'/10\'"></label>'+row('<small>Easy</small>','<small>Exhausted</small>'),'Review workout →')+tile('Workout history','history',d.logs.length+' sessions',4);break
-case 'review':case 'detail':{let v=page=='review'?draft:r;s=title(page=='review'?'Review':'Workout')+(v.d&&v.s!=='Swimming'?trace(v):'')+'<h2>'+esc(v.s)+'</h2>'+workoutStats(v)+panel('Fatigue &nbsp; '+v.f+' / 10')+(page=='review'?P('Save workout','save')+W('Edit details','back'):P('Share to Club','share')+W('Workout history','history')+W('Recovery dashboard','progress'));break}
+case 'detail':s=workoutPage(r);break;case 'review':{let v=draft;s=title(page=='review'?'Review':'Workout')+(v.d&&v.s!=='Swimming'?trace(v):'')+'<h2>'+esc(v.s)+'</h2>'+workoutStats(v)+panel('Fatigue &nbsp; '+v.f+' / 10')+(page=='review'?P('Save workout','save')+W('Edit details','back'):P('Share to Club','share')+W('Workout history','history')+W('Recovery dashboard','progress'));break}
 case 'history':s=journal();break
 case 'walk':s=title('Recovery walk')+'<img class=photo src="raw.jpg"><p class=huge id=clock>'+fmt(remain)+'</p><p>15 minute timer · Walk at your own pace.</p>'+P(ticking?'Pause':'Start','tick')+B('Reset timer','timerReset');break
 case 'coach':s=title('Pulse coach')+'<small>Offline demo · scripted responses</small>'+panel(w?w.s+' · '+w.m+' min · Fatigue '+plan(w).f+'/10':'Log a session for a personalised example.')+d.chat.map(([q,a])=>'<div class="bubble mine">'+esc(q)+'</div><div class=bubble>'+esc(a)+'</div>').join('')+B('How should I recover?','rest')+B('Plan my next workout','next')+form(field('Ask about recovery or your next session','q'),'Send')+(w&&!plan(w).rest?W('Recovery walk','walk'):'');break
